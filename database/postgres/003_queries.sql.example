@@ -4,13 +4,29 @@ select
     t.scheduled_departure_utc,
     t.status
 from trips t
-where t.route_id = :route_id
-  and t.scheduled_departure_utc >= :after_utc
+where t.route_id = 'LINE-M2'
+  and t.status = 'Scheduled'
+  and t.scheduled_departure_utc >= '2026-04-29 00:00:00+00'
 order by t.scheduled_departure_utc
 limit 20;
 
 -- Query 2: ordered route stops
--- TODO: join route_stops to stops and order by stop_sequence.
+select
+    rs.stop_sequence,
+    s.name
+from route_stops rs
+join stops s on s.id = rs.stop_id
+where rs.route_id = 'LINE-M2'
+order by rs.stop_sequence;
 
 -- Query 3: routes and trip count, including routes with zero trips
--- TODO: preserve routes with no matching trips for the supplied service date.
+select
+    r.id,
+    count(t.id) as scheduled_trips
+from routes r
+left join trips t
+    on t.route_id = r.id
+   and t.service_date = '2026-04-29'
+   and t.status = 'Scheduled'
+group by r.id
+order by r.id;

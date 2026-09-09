@@ -24,10 +24,3 @@ insert into route_stops (route_id, stop_id, stop_sequence) values
     ('LINE-5C', 'STOP-NORREPORT', 2),
     ('LINE-5C', 'STOP-KONGENS-NYTORV', 3)
 on conflict do nothing;
-
-insert into trips (id, route_id, service_date, scheduled_departure_utc, status) values
-    ('TRIP-M2-20260429-0800', 'LINE-M2', '2026-04-29', '2026-04-29 08:00:00+00', 'Scheduled'),
-    ('TRIP-M2-20260429-1200', 'LINE-M2', '2026-04-29', '2026-04-29 12:00:00+00', 'Scheduled'),
-    ('TRIP-5C-20260429-0900', 'LINE-5C', '2026-04-29', '2026-04-29 09:00:00+00', 'Scheduled'),
-    ('TRIP-5C-20260429-1700', 'LINE-5C', '2026-04-29', '2026-04-29 17:00:00+00', 'Scheduled')
-on conflict do nothing;

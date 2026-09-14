@@ -77,3 +77,8 @@ insert into validations (
     'VALIDATION-MISMATCH', 'TICKET-1', 'CODE-5C-0001',
     'BUS-5C-01', 'STOP-CENTRAL', 'DEVICE-01', 'Accepted'
 );
+
+-- 11. Lower-case currency. Expected: CHECK violation.
+update tickets
+set currency = 'dkk'
+where id = 'TICKET-1';

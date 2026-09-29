@@ -1,53 +1,43 @@
-# MobilityTicketing: Lecture 1 starter
+# Compulsory Assignment 1 review guide
 
-This repository is the starter code for the first lecture. It contains a small PostgreSQL slice for route maintenance and timetable queries.
+## Lecture 1: Introduction to Databases
 
-The exercise is intentionally incomplete. Add the route-stop key, complete the seed data, write the three workload queries, and follow the lab brief in `docs/lab.md`.
+- [Workload map](docs/lecture1.md#workload-map)
+- [Relational model](docs/lecture1.md#relational-model)
+- [Schema](database/postgres/init/001_relational_baseline.sql)
+- [Seed data](database/postgres/init/002_seed.sql)
+- [Queries](database/postgres/003_queries.sql.example) and [results](docs/lecture1.md#queries)
+- [Modelling choice](docs/lecture1.md#modelling-choice)
 
-## Start the database
+## Lecture 2: SQL Operations
 
-Requirements:
+- [Integrity map](docs/lecture2.md#integrity-map)
+- [Constraint migration](database/postgres/migrations/011_ticketing_integrity.sql)
+- [Failed writes](database/postgres/experiments/constraints_should_fail.sql), [successful writes](database/postgres/experiments/constraints_should_succeed.sql) and [results](docs/lecture2.md#tests)
+- [Two rules](docs/lecture2.md#two-rules)
+- [Boundary](docs/lecture2.md#boundary)
 
-- Docker Desktop with Compose
+## Lecture 3: SQL Programmability
 
-Start PostgreSQL:
+- [Reporting query](database/postgres/queries/base_revenue.sql) and [function](database/postgres/migrations/020_reporting_function.sql)
+- [Trigger](database/postgres/migrations/021_daily_revenue_trigger.sql) and [materialised view](database/postgres/migrations/022_daily_captured_revenue.sql)
+- [Experiment](database/postgres/experiments/reporting_cases.sql) and [results](docs/lecture3.md#results)
+- [Stale and incorrect result](docs/lecture3.md#a-stale-and-an-incorrect-result)
+- [Responsibility decision](docs/lecture3.md#decision)
 
-```bash
-docker compose up -d
-```
+## Lecture 4: Schema Migration
 
-The database is available at `localhost:5432` with database `mobility`, user `mobility`, and password `mobility`.
+- Migrations: [030 expand](database/postgres/migrations/030_expand_product_identity.sql), [031 backfill](database/postgres/migrations/031_backfill_ticket_product.sql), [032 require](database/postgres/migrations/032_require_ticket_product.sql)
+- [Old reader](database/postgres/experiments/lecture04/old_reader.sql), [old writer](database/postgres/experiments/lecture04/old_writer.sql), [new reader](database/postgres/experiments/lecture04/new_reader.sql), [new writer](database/postgres/experiments/lecture04/new_writer.sql)
+- [Compatibility checks](docs/lecture4.md#compatibility)
+- [Overlap](docs/lecture4.md#2-compatible-overlap), [backfill](docs/lecture4.md#3-backfill), [late old writer](docs/lecture4.md#4-a-late-old-writer), [checks before removing product_code](docs/lecture4.md#5-checks-before-removing-product_code)
+- [Ticket prices and currencies unchanged](docs/lecture4.md#6-prices-and-currencies-are-unchanged)
 
-To stop it:
+## Two decisions
 
-```bash
-docker compose down
-```
+1. The `route_stops` key is `(route_id, stop_sequence)`, not `(route_id, stop_id)`, because a route may visit the same stop twice. [Evidence](docs/lecture1.md#modelling-choice)
+2. Reports use the function, not the trigger table or the view, because the function is always correct after refunds. [Evidence](docs/lecture3.md#a-stale-and-an-incorrect-result)
 
-The starter seed loads operators, routes, and stops. Complete `database/postgres/002_seed.sql` with route-stop rows and trips after deciding on the route-stop primary key. The initialization scripts run only when PostgreSQL starts with an empty data directory, so rebuild the container when you need to replay them:
+## Open question
 
-```bash
-docker compose down -v
-docker compose up -d
-```
-
-## Your tasks
-
-1. Add primary-key and foreign-key relationships where needed.
-2. Decide whether a route may visit the same stop more than once, and explain the choice.
-3. Add at least two trips per route on the same service date.
-4. Complete the three query skeletons.
-5. Compare the SQL model with your ER diagram.
-6. Record one assumption that may change later in `docs/notes.md`.
-
-Do not add MongoDB, Redis, queues, payment logic, validation logic, reporting tables, or performance indexes in this first slice.
-
-## Files
-
-- `compose.yaml`: PostgreSQL starter infrastructure.
-- `database/postgres/001_relational_baseline.sql`: incomplete relational schema.
-- `database/postgres/002_seed.sql`: repeatable starter seed with TODOs.
-- `database/postgres/003_queries.sql.example`: query skeleton for the three released workloads.
-- `docs/lab.md`: student-facing lab brief and submission checklist.
-
-The sample solution is intentionally not included in this repository.
+How do we stop two purchases made at the same time from both taking the last seat? [Boundary](docs/lecture2.md#boundary)

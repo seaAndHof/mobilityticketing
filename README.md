@@ -1,3 +1,28 @@
+# Compulsory Assignment 2 review guide
+
+## Setup
+
+You need Docker with Compose, and the .NET 8 SDK for lecture 6. Lectures 5 and 6 run from the repository root. Lectures 7 to 9 run from their own folder and each has its own database. Setup, run and reset commands are in the files below.
+
+| Topic | Code | Notes and evidence |
+| --- | --- | --- |
+| NoSQL (L5) | [search.js](database/mongodb/lecture05/search.js), [updates.js](database/mongodb/lecture05/updates.js) | [Document model, boundary and a change](docs/lecture5.md) |
+| Key-value stores (L6) | [Program.cs](database/redis/lecture06/CacheLab/Program.cs) | [Cache results, freshness and failures](docs/lecture6.md) |
+| Route overview (L7) | [Queries](labs/lecture07/src/MobilityTicketing.Lecture07/Queries/BoardQueries.cs), [commands](labs/lecture07/src/MobilityTicketing.Lecture07/Commands/TripCommands.cs), [tests](labs/lecture07/tests/MobilityTicketing.Lecture07.Tests), [setup](labs/lecture07/README.md) | [Design](labs/lecture07/docs/design.md), [measurements](labs/lecture07/docs/evidence/lecture07/README.md) |
+| Query optimization (L8) | [Query](labs/lecture08/queries/candidate.sql), [index](labs/lecture08/queries/indexes.sql), [setup](labs/lecture08/README.md) | [Measurements and plans](labs/lecture08/docs/evidence.md) |
+| Transactions (L9) | [book.sql](labs/lecture09/sql/book.sql), [setup](labs/lecture09/README.md) | [Competing requests](labs/lecture09/docs/evidence.md) |
+
+## Two decisions
+
+1. For the departure search I chose `(route_id, scheduled_departure_utc, id)` for scheduled trips only, instead of an index on `route_id` alone. The search is for one route on one day, sorted by time, and the index is built the same way. On the busiest route it took 0.114 ms compared to 4.376 ms. The downside is that it is bigger and makes writes a bit slower. [Evidence](labs/lecture08/docs/evidence.md)
+2. For the last seat I use an `UPDATE` that only succeeds if there is room, instead of checking first and booking after. With a check first, two passengers can both see the last seat as free. [Evidence](labs/lecture09/docs/evidence.md)
+
+## One limitation
+
+If a search reads MongoDB just before a trip is cancelled, it can save the old result in Redis after I have deleted the key. The old result then stays until it expires. I would try to reproduce this by adding a delay to the search, and then see if a version number in the key fixes it. [Background](docs/lecture6.md)
+
+---
+
 # Compulsory Assignment 1 review guide
 
 ## Lecture 1: Introduction to Databases
